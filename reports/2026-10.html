@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vic. Haulage Co. — Google Ads Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --blue:#17B4F0;
+    --ink:#0B0E11;
+    --ink2:#11161B;
+    --panel:#161C22;
+    --line:#222B33;
+    --text:#E8EDF1;
+    --muted:#8A98A5;
+    --good:#3FD17A;
+    --warn:#F5B042;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--ink);
+    color:var(--text);
+    font-family:'Archivo',system-ui,sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'Space Mono',monospace}
+  .wrap{max-width:920px;margin:0 auto;padding:0 28px}
+
+  /* ---------- COVER ---------- */
+  .cover{
+    min-height:100vh;
+    display:flex;flex-direction:column;justify-content:space-between;
+    padding:64px 56px;
+    background:
+      radial-gradient(120% 80% at 100% 0%, rgba(23,180,240,.18) 0%, rgba(23,180,240,0) 55%),
+      linear-gradient(180deg,#0B0E11 0%, #0E141A 100%);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.02em}
+  .brand .dot{width:12px;height:12px;border-radius:50%;background:var(--blue);box-shadow:0 0 18px var(--blue)}
+  .brand small{display:block;color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+  .cover-mid{margin-top:auto}
+  .eyebrow{
+    font-family:'Space Mono',monospace;color:var(--blue);
+    letter-spacing:.22em;text-transform:uppercase;font-size:13px;margin-bottom:18px
+  }
+  .cover h1{
+    font-size:64px;line-height:1.02;font-weight:900;letter-spacing:-.02em;margin-bottom:18px
+  }
+  .cover h1 span{color:var(--blue)}
+  .cover .sub{color:var(--muted);font-size:18px;max-width:540px}
+  .cover-foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:48px;color:var(--muted);font-size:13px}
+  .cover-foot .mono{color:var(--text)}
+
+  /* ---------- SECTIONS ---------- */
+  section{padding:64px 0;border-bottom:1px solid var(--line)}
+  .kicker{font-family:'Space Mono',monospace;color:var(--blue);font-size:12px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:10px}
+  h2{font-size:32px;font-weight:800;letter-spacing:-.01em;margin-bottom:8px}
+  h3{font-size:20px;font-weight:700;margin:28px 0 12px}
+  .lead{color:var(--muted);font-size:16px;max-width:660px;margin-bottom:8px}
+
+  /* TOC */
+  .toc{display:grid;gap:10px;margin-top:24px}
+  .toc a{
+    display:flex;align-items:center;gap:16px;text-decoration:none;color:var(--text);
+    padding:16px 20px;background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    transition:.18s
+  }
+  .toc a:hover{border-color:var(--blue);transform:translateX(4px)}
+  .toc .n{font-family:'Space Mono',monospace;color:var(--blue);font-size:14px;min-width:28px}
+  .toc .t{font-weight:600}
+  .toc .d{margin-left:auto;color:var(--muted);font-size:13px}
+
+  /* Scorecards */
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:8px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+  .card .lbl{color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+  .card .val{font-size:30px;font-weight:800;font-family:'Space Mono',monospace;letter-spacing:-.02em}
+  .card .delta{font-size:13px;font-weight:700;margin-top:8px}
+  .up{color:var(--good)}.down{color:var(--warn)}
+  .card .note{color:var(--muted);font-size:12px;margin-top:4px}
+
+  /* Table */
+  .tablewrap{overflow-x:auto;margin-top:8px;border:1px solid var(--line);border-radius:14px}
+  table{width:100%;border-collapse:collapse;font-size:15px;min-width:560px}
+  thead th{
+    background:var(--ink2);color:var(--muted);text-align:right;font-weight:700;
+    font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:14px 18px;border-bottom:1px solid var(--line)
+  }
+  thead th:first-child{text-align:left}
+  tbody td{padding:14px 18px;text-align:right;border-bottom:1px solid var(--line);font-family:'Space Mono',monospace}
+  tbody td:first-child{text-align:left;font-family:'Archivo';font-weight:600;color:var(--text)}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr.hl td{background:rgba(23,180,240,.06)}
+  td .tag{font-size:12px}
+
+  /* Charts */
+  .chartbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;margin-top:18px}
+  .chartgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .chartbox h4{font-size:14px;font-weight:700;margin-bottom:14px;color:var(--text)}
+  .chartbox .cap{color:var(--muted);font-size:12px;margin-top:12px}
+  canvas{max-height:260px}
+
+  /* Split panels */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+  .pane{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+  .pane.win-side{border-left:3px solid var(--good)}
+  .pane.cost-side{border-left:3px solid var(--warn)}
+  .pane .ptitle{font-size:15px;font-weight:700;margin-bottom:4px}
+  .pane .pbig{font-family:'Space Mono',monospace;font-size:34px;font-weight:700;letter-spacing:-.02em;margin:10px 0 2px}
+  .pane .psub{color:var(--muted);font-size:13px}
+
+  /* Wins */
+  .wins{display:grid;gap:14px;margin-top:8px}
+  .win{display:flex;gap:16px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--good);border-radius:12px;padding:18px 20px}
+  .win .ico{font-size:22px}
+  .win b{display:block;font-size:17px;margin-bottom:2px}
+  .win p{color:var(--muted);font-size:14px;margin:0}
+  .watch .win{border-left-color:var(--warn)}
+
+  ul.next{list-style:none;display:grid;gap:12px;margin-top:8px;counter-reset:step}
+  ul.next li{position:relative;padding:16px 20px 16px 58px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+  ul.next li::before{counter-increment:step;content:counter(step);position:absolute;left:18px;top:50%;transform:translateY(-50%);
+    width:26px;height:26px;border-radius:50%;background:var(--blue);color:var(--ink);font-family:'Space Mono';font-weight:700;
+    display:flex;align-items:center;justify-content:center;font-size:14px}
+  ul.next b{color:var(--text)}
+
+  footer{padding:40px 0 60px;color:var(--muted);font-size:13px;text-align:center}
+  footer .brand{justify-content:center;margin-bottom:10px}
+  .fineprint{color:var(--muted);font-size:12px;margin-top:18px;max-width:660px}
+
+  @media(max-width:720px){
+    .cover{padding:40px 26px}.cover h1{font-size:42px}
+    .cards{grid-template-columns:repeat(2,1fr)}
+    .chartgrid{grid-template-columns:1fr}
+    .split{grid-template-columns:1fr}
+    section{padding:48px 0}
+  }
+  /* month-on-month table: seven month columns + label no longer fit at
+     the default cell sizing, so this one table runs tighter */
+  table.mom{table-layout:fixed;font-size:13px}
+  table.mom thead th{padding:13px 9px;font-size:11px;letter-spacing:.03em}
+  table.mom tbody td{padding:13px 9px}
+  table.mom thead th:first-child,table.mom tbody td:first-child{width:15%}
+
+  @media print{
+    body{background:#fff;color:#000}
+    .cover{min-height:auto}
+    section{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<header class="cover">
+  <div class="brand">
+    <span class="dot"></span>
+    <div>Ready to Rank<small>Digital Marketing</small></div>
+  </div>
+
+  <div class="cover-mid">
+    <div class="eyebrow">Google Ads · Performance Report</div>
+    <h1>Vic. Haulage&nbsp;Co.<br><span>Campaign Update</span></h1>
+    <p class="sub">Month-on-month performance across April–October 2026. October is the best month this account
+      has recorded: 59 leads on 9% less spend, at a cost per lead of $33.39. Clicks got a third cheaper, the ads
+      ran every single day, and the money moved back towards local town names.</p>
+  </div>
+
+  <div class="cover-foot">
+    <div>Prepared by <span class="mono">Ready to Rank</span></div>
+    <div>Reporting period <span class="mono">Apr – Oct 2026</span> · <span class="mono">AUD</span></div>
+  </div>
+</header>
+
+<!-- TOC -->
+<section id="contents">
+  <div class="wrap">
+    <div class="kicker">01 · Contents</div>
+    <h2>What's inside</h2>
+    <div class="toc">
+      <a href="#snapshot"><span class="n">01</span><span class="t">Performance snapshot</span><span class="d">October 2026</span></a>
+      <a href="#mom"><span class="n">02</span><span class="t">Month-on-month breakdown</span><span class="d">Apr → Oct</span></a>
+      <a href="#charts"><span class="n">03</span><span class="t">Trends &amp; charts</span><span class="d">Conversions · CTR · CPL</span></a>
+      <a href="#keywords"><span class="n">04</span><span class="t">Keywords doing the heavy lifting</span><span class="d">Top performers</span></a>
+      <a href="#wins"><span class="n">05</span><span class="t">The wins</span><span class="d">What's working</span></a>
+      <a href="#watch"><span class="n">06</span><span class="t">Worth watching &amp; next steps</span><span class="d">Action plan</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- SNAPSHOT -->
+<section id="snapshot">
+  <div class="wrap">
+    <div class="kicker">01 · Snapshot</div>
+    <h2>Performance snapshot</h2>
+    <p class="lead">October 2026 — one campaign, the full 31 days. Last month's report set a target of getting
+      back under $50 a lead. October came in at $33.39.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="lbl">Conversions</div>
+        <div class="val">59</div>
+        <div class="delta up">▲ up 55% vs Sep</div>
+        <div class="note">Best month on record</div>
+      </div>
+      <div class="card">
+        <div class="lbl">Click-through rate</div>
+        <div class="val">9.86%</div>
+        <div class="delta up">▲ up from 7.48%</div>
+        <div class="note">Best month on record</div>
+      </div>
+      <div class="card">
+        <div class="lbl">Cost / lead</div>
+        <div class="val">$33.39</div>
+        <div class="delta up">▼ down 41% vs Sep</div>
+        <div class="note">Cheapest on record</div>
+      </div>
+      <div class="card">
+        <div class="lbl">Spend</div>
+        <div class="val">$1,970</div>
+        <div class="delta">Oct 2026</div>
+        <div class="note">Down 9% on September</div>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:22px">The headline, stated plainly: <b>we spent 9% less and got 55% more
+      leads.</b> Cost per lead fell from $57.01 to $33.39 — a 41% improvement, and the cheapest the account has
+      ever run, beating May's previous best of $43.34. Conversions hit 59, past July's old record of 51.</p>
+    <p class="lead">The improvement is broad rather than lucky. Average cost per click fell from <b>$15.36 to
+      $10.21</b>, a 34% drop and the second consecutive decline. Click-through rate rose to <b>9.86%</b>, the
+      first time the account has been in double figures territory, and conversion rate improved from 26.95% to
+      <b>30.57%</b>. So the account bought more clicks (193, up 37%), bought them considerably cheaper, and
+      converted a higher share of them.</p>
+    <p class="lead">Three concrete things changed. The Yarra Valley campaign — which burned $369.95 for 2.5 leads
+      in September — stayed paused all month, so none of October's budget went to it. The RACV competitor blocks
+      recommended in last month's report went live on <b>19/10/2026</b> and stopped that leak cold. And the
+      budget share drifted <b>six points back from broad metro terms to local town names</b>, reversing
+      September's drift. All three were the actions named in the September plan.</p>
+  </div>
+</section>
+
+<!-- MONTH ON MONTH -->
+<section id="mom">
+  <div class="wrap">
+    <div class="kicker">02 · Trend</div>
+    <h2>Month-on-month breakdown</h2>
+    <p class="lead">April's high impressions came from a Performance Max campaign since paused. Since then the
+      account has run as focused search. October is the first month in which every efficiency measure moved the
+      right way at once — more leads, cheaper leads, cheaper clicks, better click-through and less spend.</p>
+    <div class="tablewrap">
+      <table class="mom">
+        <thead>
+          <tr><th>Metric</th><th>Apr</th><th>May</th><th>Jun</th><th>Jul</th><th>Aug</th><th>Sep</th><th>Oct</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Impressions</td><td>66,319</td><td>12,907</td><td>2,074</td><td>2,391</td><td>1,539</td><td>1,886</td><td>1,957</td></tr>
+          <tr><td>Clicks</td><td>386</td><td>339</td><td>132</td><td>151</td><td>119</td><td>141</td><td>193</td></tr>
+          <tr class="hl"><td>Conversions</td><td>17</td><td>25</td><td>28</td><td>51</td><td>41</td><td>38</td><td>59</td></tr>
+          <tr><td>Conversion rate</td><td>4.4%</td><td>7.4%</td><td>21.2%</td><td>33.8%</td><td>34.5%</td><td>27.0%</td><td>30.6%</td></tr>
+          <tr><td>CTR</td><td>0.58%</td><td>2.63%</td><td>6.36%</td><td>6.32%</td><td>7.73%</td><td>7.48%</td><td>9.86%</td></tr>
+          <tr><td>Avg. CPC</td><td>$4.03</td><td>$3.20</td><td>$11.57</td><td>$14.70</td><td>$15.82</td><td>$15.36</td><td>$10.21</td></tr>
+          <tr><td>Cost</td><td>$1,553.92</td><td>$1,083.59</td><td>$1,527.69</td><td>$2,219.63</td><td>$1,882.14</td><td>$2,166.27</td><td>$1,970.03</td></tr>
+          <tr class="hl"><td>Cost / conversion</td><td>$91.41</td><td>$43.34</td><td>$54.56</td><td>$43.52</td><td>$45.91</td><td>$57.01</td><td>$33.39</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fineprint">Every earlier month's figures are final and have not moved since they were published —
+      September remains 38 conversions and $2,166.27, August 41 and $1,882.14, exactly as reported. October's
+      figures were pulled on 31/10/2026, the last day of the month, so a small number of late-attributed
+      conversions may still be added after publication; spend will not change. October's figures are for the
+      main search campaign alone — the Yarra Valley campaign was paused for the whole month and recorded no
+      impressions, clicks or spend.</p>
+  </div>
+</section>
+
+<!-- CHARTS -->
+<section id="charts">
+  <div class="wrap">
+    <div class="kicker">03 · Charts</div>
+    <h2>Trends &amp; charts</h2>
+    <p class="lead">The shape of the story: a clean break upwards on volume and downwards on cost.</p>
+
+    <div class="chartbox">
+      <h4>Conversions per month</h4>
+      <canvas id="convChart"></canvas>
+      <div class="cap">17 → 25 → 28 → 51 → 41 → 38 → 59. A new high, and the first rise in three months.</div>
+    </div>
+
+    <div class="chartgrid">
+      <div class="chartbox">
+        <h4>Click-through rate (%)</h4>
+        <canvas id="ctrChart"></canvas>
+        <div class="cap">9.86% — a record, and a 2.38-point jump on September's 7.48%.</div>
+      </div>
+      <div class="chartbox">
+        <h4>Cost per conversion ($)</h4>
+        <canvas id="cplChart"></canvas>
+        <div class="cap">$33.39 — down $23.62 on September and below May's previous best of $43.34.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KEYWORDS -->
+<section id="keywords">
+  <div class="wrap">
+    <div class="kicker">04 · Keywords</div>
+    <h2>Keywords doing the heavy lifting 🏋️</h2>
+    <p class="lead">Five months of the same signal: <b>local town names win.</b> What changed in October is that
+      the broad half finally stopped being a drag — it got dramatically cheaper too — while local took back
+      budget share. Both halves improved, and the mix improved as well.</p>
+
+    <div class="split">
+      <div class="pane win-side">
+        <div class="ptitle">Local town &amp; Yarra Valley terms</div>
+        <div class="pbig">$28.04</div>
+        <div class="psub">per lead · 36 leads from $1,009.47 spend</div>
+      </div>
+      <div class="pane cost-side">
+        <div class="ptitle">Broad "melbourne / near me" terms</div>
+        <div class="pbig">$41.76</div>
+        <div class="psub">per lead · 23 leads from $960.56 spend</div>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:18px">Local terms took <b>51% of the spend and returned 61% of the
+      leads</b>. In September local was 45% of spend at $45.58 a lead, so the balance has tipped back by six
+      points and the local lead cost has come down 38%. Broad terms remain dearer — $41.76 against $28.04, a 49%
+      premium — but that premium was 58% last month, and in absolute terms broad lead cost fell from $71.89 to
+      $41.76. Local engagement is still in a different league: <b>16.1% CTR against 6.8%</b>.</p>
+
+    <div class="tablewrap" style="margin-top:22px">
+      <table>
+        <thead>
+          <tr><th>Keyword</th><th>Match</th><th>QS</th><th>Conv</th><th>Cost</th><th>Cost / lead</th><th>CTR</th></tr>
+        </thead>
+        <tbody>
+          <tr class="hl"><td>yarra valley towing ★</td><td>Broad</td><td>5</td><td>14.17</td><td>$296.95</td><td>$20.96</td><td>23.4%</td></tr>
+          <tr><td>tow truck prices near me</td><td>Broad</td><td>—</td><td>11.00</td><td>$446.08</td><td>$40.55</td><td>8.7%</td></tr>
+          <tr class="hl"><td>car towing service near me ★</td><td>Broad</td><td>5</td><td>8.00</td><td>$199.85</td><td>$24.98</td><td>6.5%</td></tr>
+          <tr><td>yarra valley towing healesville</td><td>Broad</td><td>5</td><td>5.33</td><td>$162.06</td><td>$30.39</td><td>12.2%</td></tr>
+          <tr><td>towing service melbourne ⚠</td><td>Broad</td><td>7</td><td>4.00</td><td>$284.31</td><td>$71.08</td><td>6.3%</td></tr>
+          <tr><td>pakenham towing</td><td>Broad</td><td>5</td><td>3.00</td><td>$118.95</td><td>$39.65</td><td>14.6%</td></tr>
+          <tr class="hl"><td>towing pakenham ★</td><td>Exact</td><td>7</td><td>3.00</td><td>$81.75</td><td>$27.25</td><td>17.1%</td></tr>
+          <tr class="hl"><td>tow truck pakenham ★</td><td>Exact</td><td>7</td><td>3.00</td><td>$75.47</td><td>$25.16</td><td>23.3%</td></tr>
+          <tr class="hl"><td>yarra valley towing lilydale ★</td><td>Broad</td><td>7</td><td>3.00</td><td>$39.32</td><td>$13.11</td><td>12.8%</td></tr>
+          <tr><td>towing lilydale</td><td>Exact</td><td>8</td><td>1.50</td><td>$60.42</td><td>$40.28</td><td>30.8%</td></tr>
+          <tr class="hl"><td>towing yarra glen ★</td><td>Exact</td><td>—</td><td>1.00</td><td>$22.39</td><td>$22.39</td><td>11.1%</td></tr>
+          <tr class="hl"><td>towing berwick ★</td><td>Exact</td><td>7</td><td>1.00</td><td>$21.31</td><td>$21.31</td><td>5.9%</td></tr>
+          <tr class="hl"><td>tow truck bayswater ★</td><td>Exact</td><td>7</td><td>1.00</td><td>$17.03</td><td>$17.03</td><td>9.1%</td></tr>
+          <tr><td>tow truck croydon ⚠</td><td>Exact</td><td>7</td><td>0.00</td><td>$44.63</td><td>—</td><td>23.5%</td></tr>
+          <tr><td>tow truck near me ⚠</td><td>Exact</td><td>5</td><td>0.00</td><td>$30.32</td><td>—</td><td>2.5%</td></tr>
+          <tr><td>tow truck berwick</td><td>Exact</td><td>8</td><td>0.00</td><td>$21.17</td><td>—</td><td>8.3%</td></tr>
+          <tr><td>towing monbulk</td><td>Exact</td><td>—</td><td>0.00</td><td>$15.72</td><td>—</td><td>11.1%</td></tr>
+          <tr><td>tow truck lilydale</td><td>Exact</td><td>7</td><td>0.00</td><td>$9.76</td><td>—</td><td>5.6%</td></tr>
+          <tr><td>towing rowville</td><td>Exact</td><td>5</td><td>0.00</td><td>$7.09</td><td>—</td><td>12.5%</td></tr>
+          <tr><td>tow truck healesville</td><td>Exact</td><td>8</td><td>0.00</td><td>$6.18</td><td>—</td><td>33.3%</td></tr>
+          <tr><td>tow truck montrose</td><td>Exact</td><td>5</td><td>0.00</td><td>$5.00</td><td>—</td><td>100.0%</td></tr>
+          <tr><td>towing yarra valley</td><td>Exact</td><td>7</td><td>0.00</td><td>$4.26</td><td>—</td><td>25.0%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fineprint">All 22 keywords that spent money in October, with the full account total of 59
+      conversions and $1,970.03. A further six keywords drew 40 impressions between them but no clicks and no
+      cost — <span class="mono">tow trucks near me</span>, <span class="mono">towing croydon</span>,
+      <span class="mono">towing gippsland</span>, <span class="mono">tow truck kilsyth</span>,
+      <span class="mono">tow truck belgrave</span> and <span class="mono">near me towing service</span>. Quality
+      Score is a live account setting rather than a historical metric, so the column shows the score as it stands
+      today (31/10/2026) — it is not an October average and cannot be compared month on month. A dash means
+      Google has not assigned a score. <span class="mono">tow truck montrose</span> recorded one click against
+      one impression, hence the 100% CTR.</p>
+
+    <div class="wins" style="margin-top:18px">
+      <div class="win"><span class="ico">⭐</span><div><b>"yarra valley towing" carried the month for a fifth time</b><p>14.17 of the month's 59 leads at $20.96 each, from 15% of the spend and a 23.4% click-through rate. It is both the cheapest lead source at volume and the single biggest, and it has now been the most efficient term in the account for five consecutive months.</p></div></div>
+      <div class="win"><span class="ico">🔄</span><div><b>"car towing service near me" turned right around</b><p>Last month it was the account's worst line at volume — $460.70 for 6 leads at $76.78 each. In October it produced 8 leads from $199.85, at <b>$24.98</b> a lead, with CTR up from 5.2% to 6.5%. That is a 67% improvement in lead cost on 57% less spend, and it is the single largest contributor to the month's result.</p></div></div>
+      <div class="win"><span class="ico">📈</span><div><b>"tow truck prices near me" scaled from nothing into the biggest lead source after Yarra Valley</b><p>In September it spent $48.97 for 1 lead. In October it took $446.08 — the account's largest single line — and returned <b>11 leads at $40.55</b>, with CTR up from 2.9% to 8.7%. Worth watching rather than celebrating: it is still dearer than every local term and it carries no Quality Score at all.</p></div></div>
+      <div class="win"><span class="ico">🎯</span><div><b>Eight of the nine cheapest leads came from town names</b><p>"yarra valley towing lilydale" $13.11, "tow truck bayswater" $17.03, "yarra valley towing" $20.96, "towing berwick" $21.31, "towing yarra glen" $22.39, "tow truck pakenham" $25.16, "towing pakenham" $27.25, "yarra valley towing healesville" $30.39. The one exception is "car towing service near me" at $24.98 — the first time in five months a broad term has broken into that group.</p></div></div>
+    </div>
+    <div class="wins watch" style="margin-top:14px">
+      <div class="win"><span class="ico">📉</span><div><b>"towing service melbourne" is now the worst line in the account</b><p>$284.31 for 4 leads — <b>$71.08 each</b>, against $64.58 in September. It is the only keyword in the table that got dearer per lead, and it is now more than double the local average of $28.04. Its CTR has been stuck around 6.2–6.3% for two months while the rest of the account moved to 9.9%. Spend on it is already down 45% on September; the case for taking it down further is now quite strong.</p></div></div>
+      <div class="win"><span class="ico">💸</span><div><b>"tow truck croydon" spent $44.63 for nothing</b><p>The largest zero-lead keyword of the month, and not for want of interest — it drew a 23.5% click-through rate, so the ads are clearly relevant to the search. Four clicks and no enquiry points at what happens after the click rather than at the keyword. Note that plain "towing croydon" sits on Quality Score 8 and spent nothing at all, so Croydon as a town is not the problem.</p></div></div>
+      <div class="win"><span class="ico">🔢</span><div><b>The biggest-spending keyword in the account has no Quality Score</b><p><span class="mono">tow truck prices near me</span> took $446.08 — 23% of the month's budget — and Google has assigned it no Quality Score, no ad relevance, no landing page rating and no predicted click-through rating. Among keywords that do carry a score, the two worst are <span class="mono">tow trucks near me</span> and <span class="mono">towing gippsland</span>, both on <b>3</b>, and three keywords still carry a <b>below-average landing page experience</b> flag: <span class="mono">car towing service near me</span>, <span class="mono">near me towing service</span> and <span class="mono">towing gippsland</span>. Every point of Quality Score is a discount on the click price.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- WINS -->
+<section id="wins">
+  <div class="wrap">
+    <div class="kicker">05 · Wins</div>
+    <h2>The wins 🏆</h2>
+    <div class="wins">
+      <div class="win"><span class="ico">🥇</span><div><b>Cost per lead is the lowest the account has recorded</b><p>$33.39, against a previous best of $43.34 in May and $57.01 last month. September's report set the target at "back under $50 for October" — it came in 33% below that. On top of that, 59 leads is also a record, past July's 51.</p></div></div>
+      <div class="win"><span class="ico">📅</span><div><b>The ads ran every single day</b><p><b>31 of 31 days</b> with impressions — the first fully-served month in the account's history. August had seven dark days, September had one. That gap is now completely closed. Daily spend averaged $63.55 against the $65.00 daily budget, so 98% of the available budget was actually used.</p></div></div>
+      <div class="win"><span class="ico">💰</span><div><b>Clicks are a third cheaper than two months ago</b><p>Average cost per click fell from $15.36 to $10.21 — a second consecutive decline and a 35% drop from August's $15.82 peak. Combined with the record 9.86% click-through rate, the same budget is now buying substantially more qualified traffic.</p></div></div>
+      <div class="win"><span class="ico">🚫</span><div><b>The RACV competitor block worked exactly as intended</b><p>Nine RACV negative keywords went live on <b>19/10/2026</b>. Those searches had cost $64.21 for 1 lead earlier in the month; from 19/10 onwards they drew <b>no impressions at all</b>. This was the top recommendation in the September report and it has been fully implemented and verified.</p></div></div>
+      <div class="win"><span class="ico">🗺️</span><div><b>The local strategy is now five months proven — and the mix moved with it</b><p>$28.04 per lead against $41.76 for broad metro terms, and 16.1% CTR against 6.8%. Local took 51% of spend and returned 61% of leads, reversing September's drift towards metro by six points. This is the first month where acting on the local finding is visible in the budget split rather than just in the commentary.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- WATCH + NEXT -->
+<section id="watch">
+  <div class="wrap">
+    <div class="kicker">06 · Action plan</div>
+    <h2>Worth watching</h2>
+    <div class="wins watch">
+      <div class="win"><span class="ico">🚫</span><div><b>$416.99 still went to search terms that produced no leads</b><p>35 terms, <b>21% of the month's spend</b>. That is a real improvement on September's $673.12 and 31%, but roughly <b>$198.89 of it remains clearly blockable</b>: competitor names ($143.22 — <span class="mono">southern oaks towing and transport</span>, <span class="mono">eagle towing melbourne</span>, <span class="mono">nationwide towing melbourne</span>, <span class="mono">eddies towing</span>, <span class="mono">allcar towing</span>, <span class="mono">modern towing</span>, <span class="mono">andys towing</span>, <span class="mono">goumas towing</span>, <span class="mono">triple a towing</span>, <span class="mono">aaa towing service</span>, <span class="mono">ace towing</span> and four more), price and calculator shopping ($25.51), out-of-area towns ($18.76 — <span class="mono">tow truck seymour</span>, <span class="mono">tow truck wonthaggi</span>) and interstate or informational queries ($11.40). The RACV block proved the method works; the same treatment applied to this list is the clearest remaining saving.</p></div></div>
+      <div class="win"><span class="ico">📍</span><div><b>"towing service melbourne" is the one line going backwards</b><p>$71.08 a lead and rising, on 14% of the month's budget. Everything else in the account improved. On current numbers, moving that $284.31 to local town terms at $28.04 a lead would be worth about 10 leads a month rather than the 4 it delivered.</p></div></div>
+      <div class="win"><span class="ico">🔎</span><div><b>Geo targeting was widened on 25/10 and has not been assessed yet</b><p>On 25/10/2026 the Cockatoo VIC radius was expanded from 16 km to 20 km and six further location targets were added. The following day produced the month's highest impression count (168 on 26/10 against a 63-impression daily average), so it is clearly having an effect on reach. Only six days of data sit behind it, which is not enough to judge lead quality. This needs a deliberate read in the November report.</p></div></div>
+      <div class="win"><span class="ico">🏔️</span><div><b>The Yarra Valley campaign is still paused, and Yarra Valley terms are thriving without it</b><p>It recorded no spend in October and remains paused with a $40.00/day budget attached. Meanwhile the three <span class="mono">yarra valley</span> keywords running inside the main campaign returned <b>22.5 leads at between $13.11 and $30.39</b> each. September's report asked whether to relaunch it or fold the terms into the main campaign; October answers that fairly clearly. The open item is to make the decision formally rather than leave a paused campaign sitting in the account.</p></div></div>
+      <div class="win"><span class="ico">⚖️</span><div><b>One strong month is not yet a trend</b><p>Being straight about it: October's 59 leads sit against 38, 41 and 51 in the three months before, and some of the gain came from a 37% jump in clicks that may not repeat. The structural changes — the negatives, the pause, the local mix — should persist. The click-cost drop from $15.36 to $10.21 is the part to watch, because auction prices move on their own and November could give some of that back.</p></div></div>
+      <div class="win"><span class="ico">📊</span><div><b>Conversion value still isn't tracked</b><p>Leads are counted but not valued, so we still cannot report revenue or return on ad spend. An average job value is all that's needed. This has been outstanding for seven months. It matters more now, not less: a $33.39 lead looks excellent, but only a job value turns that into a return figure the business can actually plan against.</p></div></div>
+    </div>
+
+    <h3>Recommended next steps</h3>
+    <ul class="next">
+      <li><b>Apply the rest of the negative keyword list</b> — competitor names, price and calculator queries, out-of-area towns, and interstate or informational searches. Worth roughly <b>$199 a month</b> on October's figures, and the RACV block from 19/10 has already demonstrated the approach works cleanly.</li>
+      <li><b>Cut or restructure "towing service melbourne"</b> — $71.08 a lead against a $28.04 local average, and the only line in the account that got worse. Either reduce its share further or rebuild it as suburb-qualified variants.</li>
+      <li><b>Assess the 25/10 geo expansion properly in November</b> — the Cockatoo radius went 16 km to 20 km with six new location targets. Reach responded immediately; lead quality is unproven on six days of data.</li>
+      <li><b>Close out the Yarra Valley campaign decision</b> — fold the terms into the main campaign permanently, where they return leads from $13.11, and release the $40.00/day budget sitting idle against a paused campaign.</li>
+      <li><b>Look at the page behind "tow truck croydon" and the below-average landing page flags</b> — $44.63 and a 23.5% click-through rate with zero enquiries says the ad is working and the page is not. <span class="mono">car towing service near me</span>, <span class="mono">near me towing service</span> and <span class="mono">towing gippsland</span> all still carry a below-average landing page rating.</li>
+      <li><b>Confirm the budget position for November</b> — the main campaign reads <b>$65.00/day</b> today and used 98% of it across all 31 days. At $33.39 a lead, this is the first month where a budget increase has a clear evidence base behind it; worth a decision rather than drift.</li>
+      <li><b>Set a conversion value</b> — seven months in, this is the only thing standing between this report and genuine return-on-spend reporting.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="brand"><span class="dot"></span><div>Ready to Rank</div></div>
+  <div>Vic. Haulage Co. · Google Ads performance · Apr–Oct 2026 · All figures AUD</div>
+  <div style="margin-top:8px">Data pulled live from Google Ads on 31/10/2026. Fractional conversion counts reflect Google's attribution modelling.</div>
+  <div class="fineprint" style="margin:18px auto 0">Search-term figures cover the 69% of October spend ($1,352.45 of $1,970.03) that Google attributes to specific search queries; low-volume queries are withheld for privacy, so the zero-conversion total is a floor rather than the whole picture.</div>
+</footer>
+
+<script>
+  const blue='#17B4F0', good='#3FD17A', warn='#F5B042', grid='rgba(255,255,255,.06)', muted='#8A98A5';
+  Chart.defaults.font.family="'Space Mono', monospace";
+  Chart.defaults.color=muted;
+  const months=['Apr','May','Jun','Jul','Aug','Sep','Oct'];
+  const baseOpts=(suffix='')=>({
+    responsive:true,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.y+suffix}}},
+    scales:{
+      x:{grid:{display:false},ticks:{color:muted}},
+      y:{grid:{color:grid},ticks:{color:muted},beginAtZero:true}
+    }
+  });
+
+  new Chart(document.getElementById('convChart'),{
+    type:'bar',
+    data:{labels:months,datasets:[{data:[17,25,28,51,41,38,59],backgroundColor:['#1a4f66','#1d6e8f','#1f8fbf','#1f8fbf','#1f8fbf','#1f8fbf',blue],borderRadius:8,maxBarThickness:90}]},
+    options:baseOpts()
+  });
+
+  new Chart(document.getElementById('ctrChart'),{
+    type:'line',
+    data:{labels:months,datasets:[{data:[0.58,2.63,6.36,6.32,7.73,7.48,9.86],borderColor:good,backgroundColor:'rgba(63,209,122,.12)',fill:true,tension:.3,pointRadius:5,pointBackgroundColor:good,borderWidth:3}]},
+    options:baseOpts('%')
+  });
+
+  new Chart(document.getElementById('cplChart'),{
+    type:'line',
+    data:{labels:months,datasets:[{data:[91.41,43.34,54.56,43.52,45.91,57.01,33.39],borderColor:warn,backgroundColor:'rgba(245,176,66,.12)',fill:true,tension:.3,pointRadius:5,pointBackgroundColor:warn,borderWidth:3}]},
+    options:baseOpts('')
+  });
+</script>
+</body>
+</html>
